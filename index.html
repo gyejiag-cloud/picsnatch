@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  picsnatch.com — single-file marketing site. No build step, no dependencies,
+  no external network requests.
+
+  BEFORE GOING LIVE, replace two placeholders:
+    1. YOUR_FORM_ID   — the Formspree endpoint on the <form> action (two forms).
+    2. hello@picsnatch.com — point it at a mailbox that exists.
+
+  CONTENT STATUS: only the founder's name and LinkedIn URL are accurate. The
+  positioning and every feature, principle and problem claim is an unapproved
+  draft written without input from him — research turned up nothing. No funding,
+  investors, customers or metrics are claimed anywhere. Keep it that way unless
+  the claims are true. See README.md.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PicSnatch — Every photo you're in, none of the ones you're not</title>
+<meta name="description" content="PicSnatch takes every photo from every camera at your event and hands each person just the ones they're in. One selfie, no scrolling, no shared drive nobody opens twice.">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://picsnatch.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://picsnatch.com/">
+<meta property="og:title" content="PicSnatch — Every photo you're in, none of the ones you're not">
+<meta property="og:description" content="Every photographer, every guest's camera roll, one pile — and each person gets only their photos, the same night.">
+<meta property="og:site_name" content="PicSnatch">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141317'/%3E%3Cg stroke='%23f4436c' stroke-width='2.4' stroke-linecap='round' fill='none'%3E%3Cpath d='M8 12V9.5A1.5 1.5 0 0 1 9.5 8H12'/%3E%3Cpath d='M20 8h2.5A1.5 1.5 0 0 1 24 9.5V12'/%3E%3Cpath d='M24 20v2.5a1.5 1.5 0 0 1-1.5 1.5H20'/%3E%3Cpath d='M12 24H9.5A1.5 1.5 0 0 1 8 22.5V20'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23f4436c'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#ffffff;
+    --bg-2:#f7f6f9;
+    --ink:#141317;
+    --ink-2:#5f5c68;
+    --ink-3:#948f9d;
+    --line:#e9e6ee;
+    --line-2:#d8d4e0;
+    --accent:#f4436c;
+    --accent-2:#d62a55;
+    --accent-soft:#ffeef2;
+    --grad:linear-gradient(135deg,#ff8a4c 0%,#f4436c 52%,#c53c9e 100%);
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --shadow:0 1px 2px rgba(20,19,23,.05), 0 14px 34px -20px rgba(20,19,23,.30);
+    --shadow-lg:0 1px 3px rgba(20,19,23,.07), 0 34px 70px -30px rgba(20,19,23,.42);
+    --r:18px;
+    --wrap:1080px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;overflow-x:hidden;
+  }
+  h1,h2,h3{margin:0;letter-spacing:-.036em;line-height:1.1;font-weight:700}
+  p{margin:0}
+  a{color:inherit}
+  :focus-visible{outline:2.5px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+  .wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 26px}
+
+  /* ---------- shared ---------- */
+  .label{
+    display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:680;
+    letter-spacing:.15em;text-transform:uppercase;color:var(--accent-2);margin:0 0 18px;
+  }
+  .label::before{
+    content:"";width:16px;height:2.5px;border-radius:2px;background:var(--grad);
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--grad);color:#fff;font-family:inherit;font-size:15px;font-weight:660;
+    padding:13px 26px;border:none;border-radius:99px;text-decoration:none;cursor:pointer;
+    white-space:nowrap;box-shadow:0 8px 22px -10px rgba(244,67,108,.85);
+    transition:transform .15s, box-shadow .18s, filter .18s;
+  }
+  .btn:hover{transform:translateY(-1.5px);filter:saturate(1.08);
+    box-shadow:0 14px 30px -12px rgba(244,67,108,.95)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.6;cursor:default;transform:none}
+
+  section{padding:100px 0}
+  .sec-head{max-width:66ch;margin:0 0 52px}
+  .sec-head h2{font-size:clamp(28px,4.2vw,44px)}
+  .sec-head p{margin-top:18px;color:var(--ink-2);font-size:17.5px;max-width:58ch}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);
+    backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);
+    border-bottom:1px solid transparent;transition:border-color .25s;
+  }
+  header.stuck{border-bottom-color:var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:700;
+    letter-spacing:-.03em;font-size:16.5px}
+  .brand svg{width:31px;height:31px;flex:none;border-radius:8px}
+  .nav-links{display:flex;align-items:center;gap:30px}
+  .nav-links a{color:var(--ink-2);text-decoration:none;font-size:14.5px;font-weight:570;
+    transition:color .16s}
+  .nav-links a:hover{color:var(--ink)}
+  @media (max-width:800px){.nav-links a:not(.btn){display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:82px 0 88px;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:-260px 0 auto;height:700px;pointer-events:none;
+    background:
+      radial-gradient(46% 58% at 22% 34%, rgba(255,138,76,.16), transparent 68%),
+      radial-gradient(44% 56% at 74% 24%, rgba(197,60,158,.15), transparent 68%),
+      radial-gradient(40% 50% at 50% 48%, rgba(244,67,108,.12), transparent 70%);
+  }
+  .hero .wrap{position:relative}
+  .hero h1{font-size:clamp(36px,6.4vw,64px);max-width:15ch;letter-spacing:-.042em}
+  .hero h1 em{
+    font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;
+    color:transparent;
+  }
+  .hero .lede{margin-top:22px;font-size:clamp(17px,2.1vw,19.5px);color:var(--ink-2);max-width:56ch}
+
+  .signup{display:flex;gap:10px;margin-top:34px;max-width:480px;flex-wrap:wrap}
+  .signup input{
+    flex:1 1 230px;min-width:0;font-family:inherit;font-size:15px;color:var(--ink);
+    background:#fff;border:1px solid var(--line-2);border-radius:99px;padding:13px 20px;
+    transition:border-color .16s, box-shadow .16s;
+  }
+  .signup input::placeholder{color:var(--ink-3)}
+  .signup input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .form-msg{margin-top:12px;font-size:14px;min-height:20px;color:var(--ink-2)}
+  .form-msg.ok{color:var(--accent-2);font-weight:600}
+  .form-msg.err{color:#b32424;font-weight:600}
+  .hero-note{margin-top:8px;font-size:13.5px;color:var(--ink-3)}
+
+  /* ---------- mosaic panel ---------- */
+  .panel{
+    margin-top:58px;background:#fff;border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow-lg);overflow:hidden;
+  }
+  .panel-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding:15px 20px;border-bottom:1px solid var(--line);background:var(--bg-2);
+  }
+  .panel-id{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;
+    letter-spacing:.05em;color:var(--ink-2)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;
+    box-shadow:0 0 0 3.5px var(--accent-soft)}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;
+    font-weight:640;letter-spacing:.05em;color:var(--accent-2);background:var(--accent-soft);
+    border:1px solid #ffd4de;border-radius:99px;padding:5px 13px;
+  }
+
+  .mosaic{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px;padding:20px;
+  }
+  .tile{
+    aspect-ratio:1/1;border-radius:9px;position:relative;opacity:.34;filter:grayscale(.72);
+    transition:opacity .3s, filter .3s;
+  }
+  /* muted photo-ish fills — no real images, nothing is fabricated */
+  .tile:nth-child(6n+1){background:linear-gradient(150deg,#c9b8a8,#8e7d70)}
+  .tile:nth-child(6n+2){background:linear-gradient(150deg,#a9b8c4,#6f8494)}
+  .tile:nth-child(6n+3){background:linear-gradient(150deg,#d6c1b0,#a08a7d)}
+  .tile:nth-child(6n+4){background:linear-gradient(150deg,#b6adc4,#7d7590)}
+  .tile:nth-child(6n+5){background:linear-gradient(150deg,#c4b39c,#8d7c62)}
+  .tile:nth-child(6n+6){background:linear-gradient(150deg,#aebfb4,#728b7d)}
+  .tile.hit{
+    opacity:1;filter:none;box-shadow:0 0 0 2.5px var(--accent), 0 6px 16px -6px rgba(244,67,108,.7);
+    z-index:1;
+  }
+  .tile.hit::after{
+    content:attr(data-m);position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
+    background:var(--accent);color:#fff;font-family:var(--mono);font-size:9px;font-weight:650;
+    padding:2px 6px;border-radius:99px;white-space:nowrap;letter-spacing:.02em;
+  }
+  .panel-foot{
+    display:flex;gap:26px;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--line);
+    background:var(--bg-2);
+  }
+  .stat{display:flex;flex-direction:column;gap:2px}
+  .stat b{font-family:var(--mono);font-size:15px;font-weight:640;letter-spacing:-.01em}
+  .stat span{font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3);
+    font-weight:640}
+  .stat.hl b{color:var(--accent-2)}
+
+  /* ---------- problem ---------- */
+  .problem{background:var(--bg-2)}
+  .problem h2{font-size:clamp(28px,4.2vw,44px);max-width:19ch}
+  .problem .kicker{color:var(--ink-2);font-size:17.5px;margin-top:18px;max-width:56ch}
+  .problem .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:32px;
+    margin-top:48px}
+  .problem .cols h3{font-size:17.5px;font-weight:670;margin-bottom:10px}
+  .problem .cols p{color:var(--ink-2);font-size:15.5px}
+  .problem .num{
+    font-family:var(--mono);font-size:12px;letter-spacing:.1em;display:block;margin-bottom:14px;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+    font-weight:650;
+  }
+
+  /* ---------- cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 25px;
+    box-shadow:var(--shadow);transition:transform .18s, box-shadow .18s, border-color .18s;
+  }
+  .card:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:var(--shadow-lg)}
+  .card .ico{
+    width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent-2);
+    display:grid;place-items:center;margin-bottom:18px;
+  }
+  .card .ico svg{width:20px;height:20px}
+  .card h3{font-size:17.5px;font-weight:670;margin-bottom:9px}
+  .card p{color:var(--ink-2);font-size:15.5px}
+
+  /* ---------- steps ---------- */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;
+    box-shadow:var(--shadow)}
+  .step{padding:30px 25px;border-right:1px solid var(--line)}
+  .step:last-child{border-right:none}
+  @media (max-width:900px){
+    .step{border-right:none;border-bottom:1px solid var(--line)}
+    .step:last-child{border-bottom:none}
+  }
+  .step .n{
+    font-family:var(--mono);font-size:12px;font-weight:650;letter-spacing:.1em;display:block;
+    margin-bottom:16px;background:var(--grad);-webkit-background-clip:text;background-clip:text;
+    color:transparent;
+  }
+  .step h3{font-size:17px;font-weight:670;margin-bottom:9px}
+  .step p{color:var(--ink-2);font-size:15px}
+
+  /* ---------- principles ---------- */
+  .principles{background:var(--ink);color:#f2eff5}
+  .principles h2{color:#fff;font-size:clamp(28px,4.2vw,44px)}
+  .principles .sec-head p{color:#a49dae}
+  .principles ul{list-style:none;margin:0;padding:0;display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1px;
+    border:1px solid #2b2930;border-radius:var(--r);overflow:hidden;background:#2b2930}
+  .principles li{background:#1b1a1f;padding:28px 26px}
+  .principles h3{font-size:16.5px;font-weight:670;margin-bottom:10px;color:#fff}
+  .principles p{color:#a49dae;font-size:15.5px}
+  .principles .x{
+    display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;
+    background:rgba(244,67,108,.16);color:#ff7a97;margin-bottom:14px;
+  }
+  .principles .x svg{width:12px;height:12px}
+
+  /* ---------- founder ---------- */
+  .founder-card{
+    background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+    padding:38px 34px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start;
+  }
+  @media (max-width:700px){.founder-card{grid-template-columns:1fr;padding:30px 24px}}
+  .avatar{
+    width:70px;height:70px;border-radius:20px;background:var(--grad);color:#fff;
+    display:grid;place-items:center;font-size:23px;font-weight:700;letter-spacing:-.02em;flex:none;
+  }
+  .founder-card h3{font-size:20px;font-weight:680;margin-bottom:3px}
+  .founder-role{font-size:13.5px;color:var(--ink-3);font-weight:590;margin-bottom:16px}
+  .founder-card p{color:var(--ink-2);font-size:16px;margin-bottom:16px}
+  .li-link{
+    display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:620;
+    color:var(--accent-2);text-decoration:none;border-bottom:1px solid transparent;
+    transition:border-color .16s;
+  }
+  .li-link:hover{border-bottom-color:var(--accent-2)}
+  .li-link svg{width:16px;height:16px;flex:none}
+
+  /* ---------- cta ---------- */
+  .cta{text-align:center}
+  .cta-box{
+    border-radius:24px;padding:64px 32px;color:#fff;position:relative;overflow:hidden;
+    background:var(--grad);box-shadow:0 30px 70px -34px rgba(244,67,108,.9);
+  }
+  .cta-box::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(60% 100% at 50% 0%, rgba(255,255,255,.22), transparent 62%);
+  }
+  .cta-box > *{position:relative}
+  .cta-box h2{font-size:clamp(27px,4vw,42px);max-width:19ch;margin:0 auto;color:#fff}
+  .cta-box p{color:rgba(255,255,255,.88);margin-top:18px;font-size:17px;max-width:50ch;
+    margin-inline:auto}
+  .cta .signup{margin:34px auto 0;justify-content:center}
+  .cta .signup input{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+  .cta .signup input::placeholder{color:rgba(255,255,255,.75)}
+  .cta .signup input:focus{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.22)}
+  .cta .btn{background:#fff;color:var(--accent-2);box-shadow:0 8px 22px -10px rgba(0,0,0,.45)}
+  .cta .btn:hover{filter:none;background:#fff}
+  .cta .form-msg{color:rgba(255,255,255,.9)}
+  .cta .form-msg.ok,.cta .form-msg.err{color:#fff}
+  .cta-note{color:rgba(255,255,255,.85);font-size:13.5px;margin-top:12px}
+  .cta-note a{color:#fff;font-weight:600}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line);padding:34px 0;margin-top:24px}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    font-size:14px;color:var(--ink-3)}
+  .foot a{color:var(--ink-2);text-decoration:none}
+  .foot a:hover{color:var(--ink)}
+  .foot-links{display:flex;gap:22px;flex-wrap:wrap}
+
+  /* ---------- reveal ---------- */
+  .rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease, transform .6s ease}
+  .rv.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+    .rv{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="PicSnatch home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#141317"/><g stroke="#f4436c" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M8 12V9.5A1.5 1.5 0 0 1 9.5 8H12"/><path d="M20 8h2.5A1.5 1.5 0 0 1 24 9.5V12"/><path d="M24 20v2.5a1.5 1.5 0 0 1-1.5 1.5H20"/><path d="M12 24H9.5A1.5 1.5 0 0 1 8 22.5V20"/></g><circle cx="16" cy="16" r="3.2" fill="#f4436c"/></svg>
+      PicSnatch
+    </a>
+    <nav class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#product">Product</a>
+      <a href="#how">How it works</a>
+      <a href="#privacy">Privacy</a>
+      <a class="btn" href="#access">Get early access</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">In stealth &middot; Photo delivery for events</p>
+      <h1>Every photo you're in. <em>None of the 4,000 you're not.</em></h1>
+      <p class="lede">
+        PicSnatch takes the whole pile &mdash; every photographer, every guest's camera roll
+        &mdash; and hands each person only their photos. One selfie, no scrolling, no shared
+        folder that nobody opens twice.
+      </p>
+
+      <form class="signup" id="form-hero" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
+        <input type="email" name="email" placeholder="you@email.com" aria-label="Your email address" required>
+        <button class="btn" type="submit">Get early access</button>
+      </form>
+      <p class="form-msg" id="msg-hero" role="status" aria-live="polite"></p>
+      <p class="hero-note">No newsletter. One email when there's something to show you.</p>
+
+      <!-- mosaic panel -->
+      <div class="panel rv" role="img"
+           aria-label="A grid of 48 photos from an event, mostly greyed out. Five are highlighted with a match score between 91 and 99 percent — the photos this guest appears in. The panel header reads: Aarav and Meera, Sangeet, 6 sources, 4,182 photos. 61 matches, ready in 3 minutes 12 seconds.">
+        <div class="panel-bar">
+          <span class="panel-id"><i class="dot"></i>AARAV &amp; MEERA&nbsp;&nbsp;&middot;&nbsp;&nbsp;SANGEET&nbsp;&nbsp;&middot;&nbsp;&nbsp;6 SOURCES&nbsp;&nbsp;&middot;&nbsp;&nbsp;4,182 PHOTOS</span>
+          <span class="chip">61 MATCHES &middot; READY IN 3m 12s</span>
+        </div>
+
+        <div class="mosaic" aria-hidden="true">
+          <i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i>
+          <i class="tile"></i><i class="tile hit" data-m="98%"></i><i class="tile"></i><i class="tile"></i>
+          <i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i>
+          <i class="tile"></i><i class="tile"></i><i class="tile hit" data-m="99%"></i><i class="tile"></i>
+          <i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i>
+          <i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile hit" data-m="94%"></i>
+          <i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i>
+          <i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i>
+          <i class="tile hit" data-m="91%"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i>
+          <i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i>
+          <i class="tile"></i><i class="tile hit" data-m="97%"></i><i class="tile"></i><i class="tile"></i>
+          <i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i>
+        </div>
+
+        <div class="panel-foot">
+          <span class="stat"><b>4,182</b><span>Photos indexed</span></span>
+          <span class="stat"><b>6</b><span>Sources</span></span>
+          <span class="stat hl"><b>61</b><span>Yours</span></span>
+          <span class="stat"><b>3m 12s</b><span>To first album</span></span>
+          <span class="stat"><b>0</b><span>Faceprints kept</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PROBLEM ============ -->
+  <section class="problem" id="problem">
+    <div class="wrap">
+      <p class="label">The problem</p>
+      <h2 class="rv">The photos aren't missing. They're just unfindable.</h2>
+      <p class="kicker rv">
+        Somebody paid for all of them. Almost nobody ever sees the ones they're in.
+      </p>
+
+      <div class="cols">
+        <div class="rv">
+          <span class="num">01</span>
+          <h3>Six sources, zero index</h3>
+          <p>
+            Two photographers, a video team, and a hundred guests with phones. The results end up
+            in a Drive folder, a transfer link that expires, and a dozen group chats &mdash; and
+            none of them know about each other.
+          </p>
+        </div>
+        <div class="rv">
+          <span class="num">02</span>
+          <h3>Nobody scrolls four thousand photos</h3>
+          <p>
+            Guests open the album once, give up somewhere around photo 300, and save four. The
+            rest of the work &mdash; including the shots people would genuinely have paid for
+            &mdash; is never seen by the person in it.
+          </p>
+        </div>
+        <div class="rv">
+          <span class="num">03</span>
+          <h3>And it arrives too late anyway</h3>
+          <p>
+            Delivery takes weeks. By then the event is over, the group chat has gone quiet, and
+            the moment when everyone actually wanted to share has passed.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRODUCT ============ -->
+  <section id="product">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">What it does</p>
+        <h2 class="rv">One pile in. Everyone's own album out.</h2>
+        <p class="rv">
+          PicSnatch sits between the people who shot the event and the people who are in it.
+        </p>
+      </div>
+
+      <div class="grid">
+        <div class="card rv">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3.4"/><path d="M4.6 20a7.6 7.6 0 0 1 14.8 0"/></svg></span>
+          <h3>One selfie, your whole album</h3>
+          <p>
+            A guest takes a single selfie. PicSnatch returns every frame they appear in, across
+            every source, sorted so the good ones are on top instead of buried at photo 2,900.
+          </p>
+        </div>
+
+        <div class="card rv">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4L10 8h9.5A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></span>
+          <h3>Every source, one index</h3>
+          <p>
+            Photographer card dumps, the video team's stills, a QR-code drop box at the venue,
+            guest uploads. It all lands in the same index within minutes of arriving.
+          </p>
+        </div>
+
+        <div class="card rv">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 1.9"/></svg></span>
+          <h3>Delivered while it still matters</h3>
+          <p>
+            Matching starts as the first card uploads. Guests get their link the same night,
+            while the event is still the thing everyone is talking about.
+          </p>
+        </div>
+
+        <div class="card rv">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg></span>
+          <h3>The photographer stays in control</h3>
+          <p>
+            Watermarks, release timing, who gets full resolution, and what never leaves the
+            proofing set. PicSnatch delivers to guests; it doesn't publish anything.
+          </p>
+        </div>
+
+        <div class="card rv">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5l-4.6-4.6"/></svg></span>
+          <h3>Finds the ones people miss</h3>
+          <p>
+            The group shot where you're at the edge. The candid taken over someone's shoulder.
+            The one where you're laughing off to the side. Those are the photos people keep.
+          </p>
+        </div>
+
+        <div class="card rv">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.8 18.6h2.4"/></svg></span>
+          <h3>Built for a phone on venue wifi</h3>
+          <p>
+            Compressed previews, uploads that survive a dropped connection, and a link that
+            opens without an app, an account or a password anyone has to remember.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW ============ -->
+  <section id="how" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">How it works</p>
+        <h2 class="rv">Four steps, and nobody has to be technical.</h2>
+      </div>
+
+      <div class="steps rv">
+        <div class="step">
+          <span class="n">01</span>
+          <h3>Drop</h3>
+          <p>
+            Photographers upload straight from the card. Guests scan a QR code at the venue and
+            their camera roll uploads quietly in the background.
+          </p>
+        </div>
+        <div class="step">
+          <span class="n">02</span>
+          <h3>Group</h3>
+          <p>
+            Faces are grouped into anonymous clusters as photos arrive. No names, no accounts,
+            nothing tied to a person yet &mdash; just "this face appears in these 61 frames."
+          </p>
+        </div>
+        <div class="step">
+          <span class="n">03</span>
+          <h3>Claim</h3>
+          <p>
+            A guest takes one selfie. It's matched to a cluster, their album unlocks, and the
+            selfie itself is thrown away.
+          </p>
+        </div>
+        <div class="step">
+          <span class="n">04</span>
+          <h3>Deliver</h3>
+          <p>
+            Photos arrive as a link they can open, download and share. The host sees how many
+            people claimed &mdash; not what any of them took.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRINCIPLES ============ -->
+  <section class="principles" id="privacy">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label" style="color:#ff7a97">Where we draw the line</p>
+        <h2 class="rv">Face matching is only acceptable with hard limits.</h2>
+        <p class="rv">
+          This product only works if people trust it in a room full of cameras. These are the
+          constraints we would rather be held to now than quietly drop later.
+        </p>
+      </div>
+
+      <ul class="rv">
+        <li>
+          <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+          <h3>Never keep a faceprint</h3>
+          <p>
+            Clusters are built for one event and deleted with it. The selfie used to claim an
+            album is discarded the moment it's matched. Nothing is stored to recognise you again.
+          </p>
+        </li>
+        <li>
+          <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+          <h3>Never match across events</h3>
+          <p>
+            Your face at one party is not a key to another. There is no global index of people,
+            and we are not going to build one &mdash; that is the whole product line we're
+            refusing.
+          </p>
+        </li>
+        <li>
+          <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+          <h3>Never sell or train on the photos</h3>
+          <p>
+            Not to a model, not to a partner, not "anonymised". The photos belong to the people
+            in them and the person who shot them, and that is where they stay.
+          </p>
+        </li>
+        <li>
+          <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+          <h3>Never make you ask permission to leave</h3>
+          <p>
+            Any guest can take themselves out of the index &mdash; during the event or long
+            after &mdash; without going through the host, the photographer or us.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ FOUNDER ============ -->
+  <section id="founder">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Who's building it</p>
+        <h2 class="rv">Founder</h2>
+      </div>
+
+      <div class="founder-card rv">
+        <div class="avatar" aria-hidden="true">AS</div>
+        <div>
+          <h3>Abhishek Sharma</h3>
+          <p class="founder-role">Founder &middot; New Delhi, India</p>
+          <p>Building PicSnatch. Currently in stealth &mdash; reach out on LinkedIn.</p>
+          <a class="li-link" href="https://www.linkedin.com/in/abhishek-sharma-b97864396/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05a3.74 3.74 0 0 1 3.37-1.85c3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13M7.12 20.45H3.55V9h3.57zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0"/></svg>
+            View profile on LinkedIn
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="cta" id="access" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-box">
+        <h2>Got an event with far too many photos?</h2>
+        <p>
+          We're working with a small number of photographers, wedding planners and event teams
+          before launch. If that's you, we'd like to hear how you deliver today.
+        </p>
+
+        <form class="signup" id="form-cta" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
+          <input type="email" name="email" placeholder="you@email.com" aria-label="Your email address" required>
+          <button class="btn" type="submit">Get early access</button>
+        </form>
+        <p class="form-msg" id="msg-cta" role="status" aria-live="polite"></p>
+        <p class="cta-note">Or email <a href="mailto:hello@picsnatch.com">hello@picsnatch.com</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>&copy; 2026 PicSnatch. In stealth.</span>
+    <span class="foot-links">
+      <a href="mailto:hello@picsnatch.com">hello@picsnatch.com</a>
+      <a href="https://www.linkedin.com/in/abhishek-sharma-b97864396/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="#top">Back to top</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* sticky header hairline */
+  var head = document.querySelector("header");
+  var onScroll = function () { head.classList.toggle("stuck", window.scrollY > 6); };
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  /* scroll reveal */
+  var items = document.querySelectorAll(".rv");
+  if (!("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (var i = 0; i < items.length; i++) items[i].classList.add("in");
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+  }
+
+  /* signup forms — fail loudly rather than faking success */
+  function wire(formId, msgId) {
+    var form = document.getElementById(formId);
+    var msg  = document.getElementById(msgId);
+    if (!form || !msg) return;
+
+    function say(text, cls) {
+      msg.textContent = text;
+      msg.className = "form-msg" + (cls ? " " + cls : "");
+    }
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var input = form.querySelector("input[type=email]");
+      var email = (input.value || "").trim();
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        say("That doesn't look like an email address.", "err");
+        input.focus();
+        return;
+      }
+
+      if (form.action.indexOf("YOUR_FORM_ID") !== -1) {
+        say("Signup isn't connected yet — please email hello@picsnatch.com.", "err");
+        console.warn("[picsnatch] Form endpoint is still a placeholder. Replace YOUR_FORM_ID in index.html.");
+        return;
+      }
+
+      var btn = form.querySelector("button");
+      btn.disabled = true;
+      say("Sending…");
+
+      fetch(form.action, {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: new FormData(form)
+      }).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        form.reset();
+        say("You're on the list. We'll be in touch.", "ok");
+      }).catch(function (err) {
+        say("That didn't send — please email hello@picsnatch.com instead.", "err");
+        console.error("[picsnatch] Signup failed:", err);
+      }).then(function () {
+        btn.disabled = false;
+      });
+    });
+  }
+
+  wire("form-hero", "msg-hero");
+  wire("form-cta",  "msg-cta");
+})();
+</script>
+</body>
+</html>
